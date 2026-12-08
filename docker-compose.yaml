@@ -5,6 +5,8 @@ services:
       context: .
       dockerfile: ./Dockerfile
     image: my-app
+    environment:
+      - MONGO_URL=mongodb://admin:password@mongodb:27017/?authSource=admin
     ports:
       - 4000:3000
     depends_on:
