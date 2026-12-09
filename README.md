@@ -92,4 +92,18 @@ This publishes `1.2.0`, `1.2`, and `1` tags. GitHub Pages hosts only the static
 frontend; profile edits there are stored in that browser. The Docker Hub image
 contains the full Node.js backend and still needs a MongoDB service.
 
+### Automated testing
+
+The project runs two levels of automated tests through GitHub Actions:
+
+- **Unit tests:** `cd app && npm ci && npm test` tests the Express routes for the
+  main profile page and profile image.
+- **Docker integration tests:** `bash scripts/test-app.sh` starts MongoDB and the
+  application with Docker Compose, updates a test profile, retrieves it from
+  MongoDB, verifies the profile-picture route, and removes the test containers.
+
+Pull requests run Compose validation, unit tests, integration tests, and the
+Docker image build. Pushes to `main` perform the same checks before publishing
+and deployment.
+
 # developing-with-docker

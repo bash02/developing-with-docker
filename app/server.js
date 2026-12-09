@@ -45,7 +45,9 @@ app.post("/update-profile", function (req, res) {
     mongoUrlDockerCompose,
     mongoClientOptions,
     function (err, client) {
-      if (err) throw err;
+      if (err) {
+        return res.status(503).json({ error: "Database unavailable" });
+      }
 
       let db = client.db(databaseName);
       userObj["userid"] = 1;
@@ -57,15 +59,16 @@ app.post("/update-profile", function (req, res) {
         myquery,
         newvalues,
         { upsert: true },
-        function (err, res) {
-          if (err) throw err;
+        function (updateErr) {
           client.close();
+          if (updateErr) {
+            return res.status(500).json({ error: "Profile update failed" });
+          }
+          res.send(userObj);
         },
       );
     },
   );
-  // Send response
-  res.send(userObj);
 });
 
 app.get("/get-profile", function (req, res) {
@@ -93,6 +96,10 @@ app.get("/get-profile", function (req, res) {
   );
 });
 
-app.listen(3000, function () {
-  console.log("app listening on port 3000!");
-});
+if (require.main === module) {
+  app.listen(3000, function () {
+    console.log("app listening on port 3000!");
+  });
+}
+
+module.exports = app;
